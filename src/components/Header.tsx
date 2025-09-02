@@ -65,11 +65,13 @@ const Header = ({ onOpenAuth }: HeaderProps) => {
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
           <div className="flex items-center space-x-3 cursor-pointer" onClick={goToHome}>
-            <img 
-              src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
-              alt="Aventurax Tours Logo"
-              className="w-12 h-12 object-contain"
-            />
+            <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-lg">
+              <img 
+                src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
+                alt="Aventurax Tours Logo"
+                className="w-10 h-10 object-contain"
+              />
+            </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Aventurax</h1>
               <p className="text-sm text-gray-600">Tours</p>

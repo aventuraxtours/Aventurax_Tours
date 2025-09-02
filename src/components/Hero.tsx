@@ -22,11 +22,11 @@ const Hero: React.FC<HeroProps> = ({ onExplore, onOpenAuth }) => {
       {/* Content */}
       <div className="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
         <div className="mb-8">
-          <div className="w-32 h-32 mx-auto mb-6 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center shadow-2xl p-4">
+          <div className="w-32 h-32 mx-auto mb-6 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center shadow-2xl border-4 border-white/30">
             <img 
               src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
               alt="Aventurax Tours Logo"
-              className="w-full h-full object-contain"
+              className="w-24 h-24 object-contain"
             />
           </div>
           <h1 className="text-5xl md:text-7xl font-bold mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">

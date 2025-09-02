@@ -9,11 +9,13 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import AdminPanel from './components/AdminPanel';
+import AdminSetup from './components/AdminSetup';
 
 const AppContent = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [currentView, setCurrentView] = useState<'home' | 'admin'>('home');
+  const [showAdminSetup, setShowAdminSetup] = useState(false);
   
   const { user, userProfile, loading } = useAuth();
 
@@ -40,8 +42,11 @@ const AppContent = () => {
     const handleHashChange = () => {
       if (window.location.hash === '#admin' && isAdmin) {
         setCurrentView('admin');
+      } else if (window.location.hash === '#admin-setup') {
+        setShowAdminSetup(true);
       } else {
         setCurrentView('home');
+        setShowAdminSetup(false);
       }
     };
 
@@ -54,15 +59,26 @@ const AppContent = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg p-3">
+          <div className="w-20 h-20 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
             <img 
               src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
               alt="Aventurax Tours Logo"
-              className="w-full h-full object-contain"
+              className="w-16 h-16 object-contain"
             />
           </div>
           <div className="w-12 h-12 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-gray-600">Cargando Aventurax...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (showAdminSetup) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Header onOpenAuth={handleOpenAuth} />
+        <div className="py-16">
+          <AdminSetup />
         </div>
       </div>
     );
