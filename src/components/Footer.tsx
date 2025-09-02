@@ -9,9 +9,11 @@ const Footer = () => {
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center space-x-3 mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center">
-                <span className="text-gray-900 font-bold text-lg">AX</span>
-              </div>
+              <img 
+                src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
+                alt="Aventurax Tours Logo"
+                className="w-12 h-12 object-contain"
+              />
               <div>
                 <h3 className="text-2xl font-bold">Aventurax</h3>
                 <p className="text-gray-400">Tours</p>

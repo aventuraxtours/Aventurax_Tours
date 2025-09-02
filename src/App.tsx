@@ -54,8 +54,12 @@ const AppContent = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-gray-900 font-bold text-xl">AX</span>
+          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg p-3">
+            <img 
+              src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
+              alt="Aventurax Tours Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <div className="w-12 h-12 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-gray-600">Cargando Aventurax...</p>
