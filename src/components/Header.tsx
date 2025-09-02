@@ -2,7 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, User, LogOut, Settings } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
-const Header = () => {
+interface HeaderProps {
+  onOpenAuth: (mode: 'login' | 'register') => void;
+}
+
+const Header = ({ onOpenAuth }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const { user, userProfile, signOut } = useAuth();
@@ -141,13 +145,13 @@ const Header = () => {
             ) : (
               <div className="space-x-4">
                 <button 
-                  onClick={() => handleOpenAuth('login')}
+                  onClick={() => onOpenAuth('login')}
                   className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
                 >
                   Iniciar Sesión
                 </button>
                 <button 
-                  onClick={() => handleOpenAuth('register')}
+                  onClick={() => onOpenAuth('register')}
                   className="bg-yellow-500 hover:bg-yellow-600 text-gray-900 px-6 py-2 rounded-full font-medium transition-all transform hover:scale-105"
                 >
                   Registrarse
@@ -193,13 +197,13 @@ const Header = () => {
             {!user && (
               <div className="space-y-2 pt-4 border-t">
                 <button 
-                  onClick={() => handleOpenAuth('login')}
+                  onClick={() => onOpenAuth('login')}
                   className="w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
                 >
                   Iniciar Sesión
                 </button>
                 <button 
-                  onClick={() => handleOpenAuth('register')}
+                  onClick={() => onOpenAuth('register')}
                   className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 py-2 rounded-full font-medium transition-colors"
                 >
                   Registrarse
@@ -211,11 +215,6 @@ const Header = () => {
       </div>
     </header>
   );
-
-  function handleOpenAuth(mode: 'login' | 'register') {
-    setAuthMode(mode);
-    setShowAuthModal(true);
-  }
 };
 
 export default Header;

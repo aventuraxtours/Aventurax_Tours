@@ -79,7 +79,7 @@ const AppContent = () => {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      <Header onOpenAuth={handleOpenAuth} />
       
       <main>
         <Hero 
