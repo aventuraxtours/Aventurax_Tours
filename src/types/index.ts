@@ -1,0 +1,44 @@
+export interface Tour {
+  id: string;
+  title: string;
+  description: string;
+  destination: string;
+  duration: number;
+  price: number;
+  max_participants: number;
+  current_participants: number;
+  image_url: string;
+  features: string[];
+  available_dates: string[];
+  created_at: string;
+  updated_at: string;
+  status: 'active' | 'inactive' | 'cancelled';
+}
+
+export interface User {
+  id: string;
+  email: string;
+  full_name: string;
+  phone?: string;
+  role: 'user' | 'admin';
+  created_at: string;
+}
+
+export interface Booking {
+  id: string;
+  user_id: string;
+  tour_id: string;
+  booking_date: string;
+  tour_date: string;
+  participants: number;
+  total_price: number;
+  status: 'pending' | 'confirmed' | 'paid' | 'cancelled';
+  payment_status: 'pending' | 'completed' | 'failed';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BookingWithDetails extends Booking {
+  user: User;
+  tour: Tour;
+}

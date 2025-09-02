@@ -1,0 +1,219 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Menu, X, User, LogOut, Settings } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
+
+const Header = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const { user, userProfile, signOut } = useAuth();
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  const handleSignOut = async () => {
+    await signOut();
+    setShowUserMenu(false);
+    window.location.hash = '';
+  };
+
+  // Close user menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const scrollToSection = (sectionId: string) => {
+    setIsMenuOpen(false);
+    if (window.location.hash === '#admin') {
+      window.location.hash = '';
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ 
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }, 100);
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  const goToAdmin = () => {
+    window.location.hash = 'admin';
+    setShowUserMenu(false);
+  };
+
+  const goToHome = () => {
+    window.location.hash = '';
+  };
+
+  return (
+    <header className="bg-white/95 backdrop-blur-sm shadow-lg sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center py-4">
+          {/* Logo */}
+          <div className="flex items-center space-x-3 cursor-pointer" onClick={goToHome}>
+            <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center shadow-lg">
+              <span className="text-gray-900 font-bold text-lg">AX</span>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Aventurax</h1>
+              <p className="text-sm text-gray-600">Tours</p>
+            </div>
+          </div>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-8">
+            {window.location.hash !== '#admin' && (
+              <>
+                <button 
+                  onClick={() => scrollToSection('tours')}
+                  className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
+                >
+                  Tours
+                </button>
+                <button 
+                  onClick={() => scrollToSection('about')}
+                  className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
+                >
+                  Nosotros
+                </button>
+                <button 
+                  onClick={() => scrollToSection('contact')}
+                  className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
+                >
+                  Contacto
+                </button>
+              </>
+            )}
+            
+            {user ? (
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  onClick={() => setShowUserMenu(!showUserMenu)}
+                  className="flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-full transition-colors"
+                >
+                  <User size={20} />
+                  <span>{userProfile?.full_name || user.email}</span>
+                </button>
+                
+                {showUserMenu && (
+                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border py-2">
+                    <div className="px-4 py-2 text-sm text-gray-600 border-b">
+                      {user.email}
+                    </div>
+                    <button 
+                      onClick={goToHome}
+                      className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center space-x-2"
+                    >
+                      <User size={16} />
+                      <span>Mi Perfil</span>
+                    </button>
+                    {userProfile?.role === 'admin' && (
+                      <button 
+                        onClick={goToAdmin}
+                        className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center space-x-2"
+                      >
+                        <Settings size={16} />
+                        <span>Panel Admin</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={handleSignOut}
+                      className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center space-x-2 text-red-600"
+                    >
+                      <LogOut size={16} />
+                      <span>Cerrar Sesión</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-x-4">
+                <button 
+                  onClick={() => handleOpenAuth('login')}
+                  className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
+                >
+                  Iniciar Sesión
+                </button>
+                <button 
+                  onClick={() => handleOpenAuth('register')}
+                  className="bg-yellow-500 hover:bg-yellow-600 text-gray-900 px-6 py-2 rounded-full font-medium transition-all transform hover:scale-105"
+                >
+                  Registrarse
+                </button>
+              </div>
+            )}
+          </nav>
+
+          {/* Mobile menu button */}
+          <button
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          >
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {/* Mobile Navigation */}
+        {isMenuOpen && (
+          <div className="md:hidden py-4 space-y-4 border-t">
+            {window.location.hash !== '#admin' && (
+              <>
+                <button 
+                  onClick={() => scrollToSection('tours')}
+                  className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
+                >
+                  Tours
+                </button>
+                <button 
+                  onClick={() => scrollToSection('about')}
+                  className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
+                >
+                  Nosotros
+                </button>
+                <button 
+                  onClick={() => scrollToSection('contact')}
+                  className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
+                >
+                  Contacto
+                </button>
+              </>
+            )}
+            {!user && (
+              <div className="space-y-2 pt-4 border-t">
+                <button 
+                  onClick={() => handleOpenAuth('login')}
+                  className="w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
+                >
+                  Iniciar Sesión
+                </button>
+                <button 
+                  onClick={() => handleOpenAuth('register')}
+                  className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 py-2 rounded-full font-medium transition-colors"
+                >
+                  Registrarse
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </header>
+  );
+
+  function handleOpenAuth(mode: 'login' | 'register') {
+    setAuthMode(mode);
+    setShowAuthModal(true);
+  }
+};
+
+export default Header;
