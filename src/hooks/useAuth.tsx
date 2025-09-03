@@ -64,12 +64,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: {
-          full_name: fullName,
-        },
-      },
     });
+    
+    if (error) {
+      return { data, error };
+    }
+    
+    // If signup successful, create user profile
+    if (data.user) {
+      const { error: profileError } = await supabase
+        .from('users')
+        .insert({
+          id: data.user.id,
+          email: data.user.email!,
+          full_name: fullName,
+          role: 'user'
+        });
+      
+      if (profileError) {
+        return { data, error: profileError };
+      }
+    }
+    
     return { data, error };
   };
 
