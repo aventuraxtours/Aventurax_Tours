@@ -34,6 +34,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       async (event, session) => {
         setUser(session?.user ?? null);
         if (session?.user) {
+          // Check if this is a new user that needs profile creation
+          const pendingProfile = localStorage.getItem(`pending_profile_${session.user.id}`);
+          if (pendingProfile && event === 'SIGNED_IN') {
+            const { fullName, email } = JSON.parse(pendingProfile);
+            await createUserProfile(session.user.id, email, fullName);
+            localStorage.removeItem(`pending_profile_${session.user.id}`);
+          }
           await fetchUserProfile(session.user.id);
         } else {
           setUserProfile(null);
@@ -44,6 +51,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  const createUserProfile = async (userId: string, email: string, fullName: string) => {
+    try {
+      const { error } = await supabase
+        .from('users')
+        .insert({
+          id: userId,
+          email: email,
+          full_name: fullName,
+          role: 'user'
+        });
+      
+      if (error) {
+        console.error('Error creating user profile:', error);
+      }
+    } catch (error) {
+      console.error('Error creating user profile:', error);
+    }
+  };
 
   const fetchUserProfile = async (userId: string) => {
     try {
@@ -70,20 +96,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return { data, error };
     }
     
-    // If signup successful, create user profile
+    // Store full name temporarily for profile creation after auth confirmation
     if (data.user) {
-      const { error: profileError } = await supabase
-        .from('users')
-        .insert({
-          id: data.user.id,
-          email: data.user.email!,
-          full_name: fullName,
-          role: 'user'
-        });
-      
-      if (profileError) {
-        return { data, error: profileError };
-      }
+      localStorage.setItem(`pending_profile_${data.user.id}`, JSON.stringify({
+        fullName,
+        email: data.user.email
+      }));
     }
     
     return { data, error };
