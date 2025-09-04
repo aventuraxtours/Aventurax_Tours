@@ -2,9 +2,11 @@ import { useState, useEffect, createContext, useContext, ReactNode } from 'react
 import { User as AuthUser } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { User } from '../types';
+import { User } from '../types';
 
 interface AuthContextType {
   user: AuthUser | null;
+  userProfile: User | null;
   userProfile: User | null;
   loading: boolean;
   signUp: (email: string, password: string, fullName: string) => Promise<any>;
@@ -17,7 +19,28 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [userProfile, setUserProfile] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const fetchUserProfile = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error fetching user profile:', error);
+        return null;
+      }
+      
+      return data;
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+      return null;
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -28,12 +51,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         
         if (mounted) {
           setUser(session?.user ?? null);
+          
+          if (session?.user) {
+            const profile = await fetchUserProfile(session.user.id);
+            if (mounted) {
+              setUserProfile(profile);
+            }
+          }
+          
           setLoading(false);
         }
       } catch (error) {
         console.error('Auth error:', error);
         if (mounted) {
           setUser(null);
+          setUserProfile(null);
           setLoading(false);
         }
       }
@@ -45,6 +77,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       async (event, session) => {
         if (mounted) {
           setUser(session?.user ?? null);
+          
+          if (session?.user) {
+            const profile = await fetchUserProfile(session.user.id);
+            if (mounted) {
+              setUserProfile(profile);
+            }
+          } else {
+            setUserProfile(null);
+          }
+          
           setUserProfile(null);
           setLoading(false);
         }
@@ -58,11 +100,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const signUp = async (email: string, password: string, fullName: string) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
-    return { data, error };
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+      });
+      
+      if (error) return { data, error };
+      
+      // Create user profile after successful signup
+      if (data.user) {
+        const { error: profileError } = await supabase
+          .from('users')
+          .insert([{
+            id: data.user.id,
+            email: data.user.email!,
+            full_name: fullName,
+            role: 'user'
+          }]);
+        
+        if (profileError) {
+          console.error('Error creating user profile:', profileError);
+        }
+      }
+      
+      return { data, error };
+    } catch (error) {
+      return { data: null, error };
+    }
   };
 
   const signIn = async (email: string, password: string) => {
@@ -79,6 +144,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const value = {
     user,
+    userProfile,
     userProfile,
     loading,
     signUp,
