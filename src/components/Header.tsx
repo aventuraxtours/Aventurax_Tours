@@ -9,7 +9,7 @@ interface HeaderProps {
 const Header = ({ onOpenAuth }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const { user, userProfile, signOut } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const handleSignOut = async () => {
@@ -110,7 +110,7 @@ const Header = ({ onOpenAuth }: HeaderProps) => {
                   className="flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-full transition-colors"
                 >
                   <User size={20} />
-                  <span>{userProfile?.full_name || user.email}</span>
+                  <span>{user.user_metadata?.full_name || user.email}</span>
                 </button>
                 
                 {showUserMenu && (
@@ -125,7 +125,7 @@ const Header = ({ onOpenAuth }: HeaderProps) => {
                       <User size={16} />
                       <span>Mi Perfil</span>
                     </button>
-                    {userProfile?.role === 'admin' && (
+                    {isAdmin && (
                       <button 
                         onClick={goToAdmin}
                         className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center space-x-2"

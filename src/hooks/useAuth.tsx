@@ -1,11 +1,10 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User as AuthUser } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { User } from '../types';
 
 interface AuthContextType {
   user: AuthUser | null;
-  userProfile: User | null;
+  isAdmin: boolean;
   loading: boolean;
   signUp: (email: string, password: string, fullName: string) => Promise<any>;
   signIn: (email: string, password: string) => Promise<any>;
@@ -16,82 +15,38 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [userProfile, setUserProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Simple: si el email es aventuraxtours@gmail.com, es admin
+  const isAdmin = user?.email === 'aventuraxtours@gmail.com';
+
   useEffect(() => {
-    // Get initial session
-    const getInitialSession = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        setUser(session?.user ?? null);
-        
-        if (session?.user) {
-          // Try to get user profile
-          const { data: profile } = await supabase
-            .from('users')
-            .select('*')
-            .eq('id', session.user.id)
-            .single();
-          
-          setUserProfile(profile);
-        }
-      } catch (error) {
-        console.error('Auth initialization error:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    // Obtener sesión inicial
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
 
-    getInitialSession();
-
-    // Listen for auth changes
+    // Escuchar cambios de autenticación
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         setUser(session?.user ?? null);
-        
-        if (session?.user) {
-          try {
-            const { data: profile } = await supabase
-              .from('users')
-              .select('*')
-              .eq('id', session.user.id)
-              .single();
-            
-            setUserProfile(profile);
-          } catch (error) {
-            console.error('Error fetching profile:', error);
-            setUserProfile(null);
-          }
-        } else {
-          setUserProfile(null);
-        }
       }
     );
 
-    return () => {
-      subscription.unsubscribe();
-    };
+    return () => subscription.unsubscribe();
   }, []);
 
   const signUp = async (email: string, password: string, fullName: string) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-    });
-    
-    if (data.user && !error) {
-      // Create user profile
-      await supabase
-        .from('users')
-        .insert([{
-          id: data.user.id,
-          email: data.user.email!,
+      options: {
+        data: {
           full_name: fullName,
-          role: 'user'
-        }]);
-    }
-    
+        },
+      },
+    });
     return { data, error };
   };
 
@@ -109,7 +64,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const value = {
     user,
-    userProfile,
+    isAdmin,
     loading,
     signUp,
     signIn,

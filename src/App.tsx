@@ -17,7 +17,7 @@ const AppContent = () => {
   const [currentView, setCurrentView] = useState<'home' | 'admin'>('home');
   const [showAdminSetup, setShowAdminSetup] = useState(false);
   
-  const { user, userProfile, loading } = useAuth();
+  const { user, isAdmin, loading } = useAuth();
 
   const handleOpenAuth = (mode: 'login' | 'register' = 'login') => {
     setAuthMode(mode);
@@ -36,7 +36,6 @@ const AppContent = () => {
   };
 
   // Update header component to handle navigation
-  const isAdmin = userProfile?.role === 'admin';
 
   useEffect(() => {
     const handleHashChange = () => {
