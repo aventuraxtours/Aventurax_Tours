@@ -2,11 +2,9 @@ import { useState, useEffect, createContext, useContext, ReactNode } from 'react
 import { User as AuthUser } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { User } from '../types';
-import { User } from '../types';
 
 interface AuthContextType {
   user: AuthUser | null;
-  userProfile: User | null;
   userProfile: User | null;
   loading: boolean;
   signUp: (email: string, password: string, fullName: string) => Promise<any>;
@@ -18,7 +16,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [userProfile, setUserProfile] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -86,8 +83,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           } else {
             setUserProfile(null);
           }
-          
-          setUserProfile(null);
           setLoading(false);
         }
       }
@@ -144,7 +139,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const value = {
     user,
-    userProfile,
     userProfile,
     loading,
     signUp,
