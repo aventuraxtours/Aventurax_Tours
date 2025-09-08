@@ -10,11 +10,22 @@ export const useTours = () => {
   const fetchTours = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      
+      // Si es admin, obtener todos los tours, si no, solo los activos
+      const { data: { user } } = await supabase.auth.getUser();
+      const isAdmin = user?.email === 'aventuraxtours@gmail.com';
+      
+      let query = supabase
         .from('tours')
         .select('*')
-        .eq('status', 'active')
         .order('created_at', { ascending: false });
+      
+      // Si no es admin, filtrar solo tours activos
+      if (!isAdmin) {
+        query = query.eq('status', 'active');
+      }
+      
+      const { data, error } = await query;
 
       if (error) throw error;
       setTours(data || []);
