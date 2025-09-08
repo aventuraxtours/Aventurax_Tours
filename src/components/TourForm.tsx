@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Trash2 } from 'lucide-react';
+import { X, Plus, Trash2, Upload, Image as ImageIcon } from 'lucide-react';
 import { useTours } from '../hooks/useTours';
+import { supabase } from '../lib/supabase';
 import { Tour } from '../types';
 
 interface TourFormProps {
@@ -23,6 +24,9 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
   const [features, setFeatures] = useState<string[]>(['']);
   const [availableDates, setAvailableDates] = useState<string[]>(['']);
   const [loading, setLoading] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>('');
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const { createTour, updateTour } = useTours();
 
@@ -40,10 +44,65 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
       });
       setFeatures(tour.features.length > 0 ? tour.features : ['']);
       setAvailableDates(tour.available_dates.length > 0 ? tour.available_dates : ['']);
+      setImagePreview(tour.image_url);
     }
   }, [tour]);
 
   if (!isOpen) return null;
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validar que sea JPG
+      if (!file.type.includes('jpeg') && !file.type.includes('jpg')) {
+        alert('Por favor selecciona una imagen JPG');
+        return;
+      }
+      
+      // Validar tamaño (máximo 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('La imagen debe ser menor a 5MB');
+        return;
+      }
+      
+      setImageFile(file);
+      
+      // Crear preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const uploadImage = async (): Promise<string | null> => {
+    if (!imageFile) return formData.image_url;
+    
+    setUploadingImage(true);
+    try {
+      const fileExt = imageFile.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `tours/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('tour-images')
+        .upload(filePath, imageFile);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('tour-images')
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      throw new Error('Error al subir la imagen');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,13 +111,18 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
     const cleanFeatures = features.filter(f => f.trim() !== '');
     const cleanDates = availableDates.filter(d => d.trim() !== '');
 
-    const tourData = {
-      ...formData,
-      features: cleanFeatures,
-      available_dates: cleanDates,
-    };
-
     try {
+      // Subir imagen si hay una nueva
+      const imageUrl = await uploadImage();
+      if (!imageUrl) throw new Error('Error al procesar la imagen');
+
+      const tourData = {
+        ...formData,
+        image_url: imageUrl,
+        features: cleanFeatures,
+        available_dates: cleanDates,
+      };
+
       if (tour) {
         const { error } = await updateTour(tour.id, tourData);
         if (error) throw new Error(error);
@@ -195,16 +259,40 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  URL de Imagen
+                  Imagen del Tour
                 </label>
-                <input
-                  type="url"
-                  value={formData.image_url}
-                  onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500"
-                  placeholder="https://example.com/imagen.jpg"
-                  required
-                />
+                <div className="space-y-4">
+                  <div className="flex items-center justify-center w-full">
+                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        <Upload className="w-8 h-8 mb-2 text-gray-400" />
+                        <p className="mb-2 text-sm text-gray-500">
+                          <span className="font-semibold">Click para subir</span> o arrastra la imagen
+                        </p>
+                        <p className="text-xs text-gray-500">JPG (MAX. 5MB)</p>
+                      </div>
+                      <input
+                        type="file"
+                        className="hidden"
+                        accept=".jpg,.jpeg"
+                        onChange={handleImageChange}
+                      />
+                    </label>
+                  </div>
+                  
+                  {imagePreview && (
+                    <div className="relative">
+                      <img 
+                        src={imagePreview} 
+                        alt="Preview" 
+                        className="w-full h-48 object-cover rounded-lg"
+                      />
+                      <div className="absolute top-2 right-2 bg-black/50 text-white px-2 py-1 rounded text-xs">
+                        Preview
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div>
@@ -320,13 +408,13 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploadingImage}
               className="px-6 py-3 bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 disabled:from-gray-300 disabled:to-gray-400 text-gray-900 rounded-lg font-semibold transition-all transform hover:scale-105 disabled:transform-none disabled:cursor-not-allowed flex items-center space-x-2"
             >
-              {loading ? (
+              {loading || uploadingImage ? (
                 <>
                   <div className="w-5 h-5 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
-                  <span>Guardando...</span>
+                  <span>{uploadingImage ? 'Subiendo imagen...' : 'Guardando...'}</span>
                 </>
               ) : (
                 <span>{tour ? 'Actualizar Tour' : 'Crear Tour'}</span>
