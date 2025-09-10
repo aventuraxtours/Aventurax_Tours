@@ -36,6 +36,17 @@ export const useBookings = () => {
 
   const createBooking = async (bookingData: Omit<Booking, 'id' | 'created_at' | 'updated_at'>) => {
     try {
+      // First ensure user exists in users table
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from('users').upsert({
+          id: user.id,
+          email: user.email!,
+          full_name: user.user_metadata?.full_name || user.email!.split('@')[0],
+          role: user.email === 'aventuraxtours@gmail.com' ? 'admin' : 'user'
+        });
+      }
+
       const { data, error } = await supabase
         .from('bookings')
         .insert([bookingData])
