@@ -7,20 +7,19 @@ export const useBookings = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchBookings = async (userId?: string) => {
+  const fetchBookings = async (userEmail?: string) => {
     try {
       setLoading(true);
       let query = supabase
         .from('bookings')
         .select(`
           *,
-          user:users(*),
           tour:tours(*)
         `)
         .order('created_at', { ascending: false });
 
-      if (userId) {
-        query = query.eq('user_id', userId);
+      if (userEmail) {
+        query = query.eq('user_email', userEmail);
       }
 
       const { data, error } = await query;
@@ -34,23 +33,32 @@ export const useBookings = () => {
     }
   };
 
-  const createBooking = async (bookingData: Omit<Booking, 'id' | 'created_at' | 'updated_at'>) => {
+  const createBooking = async (bookingData: {
+    tour_id: string;
+    tour_date: string;
+    participants: number;
+    total_price: number;
+    status: Booking['status'];
+    payment_status: Booking['payment_status'];
+  }) => {
     try {
-      // First ensure user exists in users table
       const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        await supabase.from('users').upsert({
-          id: user.id,
-          email: user.email!,
-          full_name: user.user_metadata?.full_name || user.email!.split('@')[0],
-          role: user.email === 'aventuraxtours@gmail.com' ? 'admin' : 'user'
-        });
-      }
+      if (!user) throw new Error('Usuario no autenticado');
+
+      const fullBookingData = {
+        ...bookingData,
+        user_id: user.id,
+        user_email: user.email!,
+        user_name: user.user_metadata?.full_name || user.email!.split('@')[0],
+      };
 
       const { data, error } = await supabase
         .from('bookings')
-        .insert([bookingData])
-        .select()
+        .insert([fullBookingData])
+        .select(`
+          *,
+          tour:tours(*)
+        `)
         .single();
 
       if (error) throw error;
@@ -70,7 +78,10 @@ export const useBookings = () => {
         .from('bookings')
         .update(updates)
         .eq('id', id)
-        .select()
+        .select(`
+          *,
+          tour:tours(*)
+        `)
         .single();
 
       if (error) throw error;

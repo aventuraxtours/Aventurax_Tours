@@ -29,7 +29,6 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, tour }) =>
     setIsProcessing(true);
     try {
       const { data, error } = await createBooking({
-        user_id: user.id,
         tour_id: tour.id,
         tour_date: selectedDate,
         participants,

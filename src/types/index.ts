@@ -27,6 +27,8 @@ export interface User {
 export interface Booking {
   id: string;
   user_id: string;
+  user_email: string;
+  user_name: string;
   tour_id: string;
   booking_date: string;
   tour_date: string;
@@ -39,6 +41,5 @@ export interface Booking {
 }
 
 export interface BookingWithDetails extends Booking {
-  user: User;
   tour: Tour;
 }
