@@ -96,8 +96,8 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
               <tr key={booking.id} className="border-t hover:bg-gray-50 transition-colors">
                 <td className="py-4 px-6">
                   <div>
-                    <div className="font-medium text-gray-900">{booking.user.full_name}</div>
-                    <div className="text-sm text-gray-600">{booking.user.email}</div>
+                    <div className="font-medium text-gray-900">{booking.user_name}</div>
+                    <div className="text-sm text-gray-600">{booking.user_email}</div>
                   </div>
                 </td>
                 <td className="py-4 px-6">
@@ -154,8 +154,8 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
           <div key={booking.id} className="bg-white rounded-lg shadow-lg p-4">
             <div className="flex justify-between items-start mb-3">
               <div>
-                <h3 className="font-medium text-gray-900">{booking.user.full_name}</h3>
-                <p className="text-sm text-gray-600">{booking.user.email}</p>
+                <h3 className="font-medium text-gray-900">{booking.user_name}</h3>
+                <p className="text-sm text-gray-600">{booking.user_email}</p>
               </div>
               <div className="text-right">
                 <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(booking.status)}`}>
@@ -200,8 +200,8 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium text-gray-700">Cliente</label>
-                  <p className="text-gray-900">{selectedBooking.user.full_name}</p>
-                  <p className="text-sm text-gray-600">{selectedBooking.user.email}</p>
+                  <p className="text-gray-900">{selectedBooking.user_name}</p>
+                  <p className="text-sm text-gray-600">{selectedBooking.user_email}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Tour</label>
