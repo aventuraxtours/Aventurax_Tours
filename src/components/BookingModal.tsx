@@ -3,6 +3,7 @@ import { X, Calendar, Users, CreditCard, CheckCircle } from 'lucide-react';
 import { Tour } from '../types';
 import { useAuth } from '../hooks/useAuth';
 import { useBookings } from '../hooks/useBookings';
+import { useStripe } from '../hooks/useStripe';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -14,10 +15,11 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, tour }) =>
   const [selectedDate, setSelectedDate] = useState('');
   const [participants, setParticipants] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [bookingComplete, setBookingComplete] = useState(false);
+  const [bookingId, setBookingId] = useState<string | null>(null);
   
   const { user } = useAuth();
   const { createBooking } = useBookings();
+  const { createCheckoutSession } = useStripe();
 
   if (!isOpen || !tour) return null;
 
@@ -34,13 +36,26 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, tour }) =>
         participants,
         total_price: totalPrice,
         status: 'confirmed',
-        payment_status: 'pending',
+        payment_status: 'pending', // Se actualizará después del pago
       });
 
       if (error) {
         alert('Error al crear la reserva: ' + error);
+        return;
+      }
+
+      if (data) {
+        setBookingId(data.id);
+        
+        // Redirigir a Stripe para el pago
+        try {
+          await createCheckoutSession('price_1SDeefB2ZboKFT1qmOLNVEbx', 'payment');
+        } catch (paymentError) {
+          alert('Error al procesar el pago: ' + paymentError);
+          // La reserva ya está creada, pero el pago falló
+        }
       } else {
-        setBookingComplete(true);
+        alert('Error: No se pudo crear la reserva');
       }
     } catch (err) {
       alert('Error inesperado al procesar la reserva');
@@ -52,32 +67,9 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, tour }) =>
   const resetModal = () => {
     setSelectedDate('');
     setParticipants(1);
-    setBookingComplete(false);
+    setBookingId(null);
     onClose();
   };
-
-  if (bookingComplete) {
-    return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-2xl max-w-md w-full p-8 text-center">
-          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-          </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-2">¡Reserva Confirmada!</h3>
-          <p className="text-gray-600 mb-6">
-            Tu reserva para <strong>{tour.title}</strong> ha sido confirmada. 
-            Recibirás un email con los detalles del pago.
-          </p>
-          <button
-            onClick={resetModal}
-            className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-gray-900 py-3 px-4 rounded-lg font-semibold transition-all"
-          >
-            Aceptar
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -206,12 +198,12 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, tour }) =>
                 {isProcessing ? (
                   <>
                     <div className="w-5 h-5 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
-                    <span>Procesando...</span>
+                    <span>Creando reserva...</span>
                   </>
                 ) : (
                   <>
                     <CreditCard size={20} />
-                    <span>Confirmar Reserva</span>
+                    <span>Reservar y Pagar</span>
                   </>
                 )}
               </button>

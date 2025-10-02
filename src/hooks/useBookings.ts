@@ -40,6 +40,7 @@ export const useBookings = () => {
     total_price: number;
     status: Booking['status'];
     payment_status: Booking['payment_status'];
+    stripe_session_id?: string;
   }) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -69,6 +70,25 @@ export const useBookings = () => {
     }
   };
 
+  const updateBookingByStripeSession = async (sessionId: string, updates: Partial<Booking>) => {
+    try {
+      const { data, error } = await supabase
+        .from('bookings')
+        .update(updates)
+        .eq('stripe_session_id', sessionId)
+        .select(`
+          *,
+          tour:tours(*)
+        `)
+        .single();
+
+      if (error) throw error;
+      await fetchBookings(); // Refresh the list
+      return { data, error: null };
+    } catch (err) {
+      return { data: null, error: err instanceof Error ? err.message : 'Error updating booking' };
+    }
+  };
   const updateBookingStatus = async (id: string, status: Booking['status'], paymentStatus?: Booking['payment_status']) => {
     try {
       const updates: Partial<Booking> = { status };
@@ -103,5 +123,6 @@ export const useBookings = () => {
     fetchBookings,
     createBooking,
     updateBookingStatus,
+    updateBookingByStripeSession,
   };
 };

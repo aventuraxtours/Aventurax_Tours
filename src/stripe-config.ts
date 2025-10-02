@@ -12,8 +12,8 @@ export const stripeProducts: StripeProduct[] = [
   {
     id: 'prod_T9ybcGR6hgjbz6',
     priceId: 'price_1SDeefB2ZboKFT1qmOLNVEbx',
-    name: 'Pago Tour Tlaxcala',
-    description: 'Experiencia única en Tlaxcala con guía especializado',
+    name: 'Tour Tlaxcala',
+    description: 'Experiencia única en Tlaxcala con guía especializado - Pago de reserva',
     price: 1150.00,
     currency: 'MXN',
     mode: 'payment'
