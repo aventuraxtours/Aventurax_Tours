@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, Filter, Download, User, Calendar, DollarSign } from 'lucide-react';
+import { Eye, Filter, Download, User, Calendar, DollarSign, Users, X } from 'lucide-react';
 import { BookingWithDetails } from '../types';
 import { useBookings } from '../hooks/useBookings';
 
