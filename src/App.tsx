@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import ToursSection from './components/ToursSection';
+import StripeProducts from './components/StripeProducts';
 import AboutSection from './components/AboutSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import AdminPanel from './components/AdminPanel';
 import AdminSetup from './components/AdminSetup';
+import SuccessPage from './components/SuccessPage';
+import CancelPage from './components/CancelPage';
+import { useStripe } from './hooks/useStripe';
 
 const AppContent = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -18,6 +22,8 @@ const AppContent = () => {
   const [showAdminSetup, setShowAdminSetup] = useState(false);
   
   const { user, isAdmin, loading } = useAuth();
+  const { getActivePlan } = useStripe();
+  const location = useLocation();
 
   const handleOpenAuth = (mode: 'login' | 'register' = 'login') => {
     setAuthMode(mode);
@@ -53,6 +59,15 @@ const AppContent = () => {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, [isAdmin]);
+
+  // Handle success and cancel pages
+  if (location.pathname === '/success') {
+    return <SuccessPage />;
+  }
+
+  if (location.pathname === '/cancel') {
+    return <CancelPage />;
+  }
 
   if (loading) {
     return (
@@ -94,7 +109,7 @@ const AppContent = () => {
 
   return (
     <div className="min-h-screen">
-      <Header onOpenAuth={handleOpenAuth} />
+      <Header onOpenAuth={handleOpenAuth} activePlan={user ? getActivePlan() : null} />
       
       <main>
         <Hero 
@@ -105,6 +120,7 @@ const AppContent = () => {
           onAuthRequired={handleAuthRequired}
           isAuthenticated={!!user}
         />
+        <StripeProducts />
         <AboutSection />
         <ContactSection />
       </main>

@@ -107,7 +107,7 @@ const ToursSection: React.FC<ToursSectionProps> = ({ onAuthRequired, isAuthentic
           </div>
         ) : (
           <>
-            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            <div id="products" className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {filteredTours.map((tour) => (
                 <TourCard
                   key={tour.id}

@@ -4,9 +4,10 @@ import { useAuth } from '../hooks/useAuth';
 
 interface HeaderProps {
   onOpenAuth: (mode: 'login' | 'register') => void;
+  activePlan?: string | null;
 }
 
-const Header = ({ onOpenAuth }: HeaderProps) => {
+const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const { user, isAdmin, signOut } = useAuth();
@@ -89,6 +90,12 @@ const Header = ({ onOpenAuth }: HeaderProps) => {
                   Tours
                 </button>
                 <button 
+                  onClick={() => scrollToSection('products')}
+                  className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
+                >
+                  Productos
+                </button>
+                <button 
                   onClick={() => scrollToSection('about')}
                   className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
                 >
@@ -117,6 +124,11 @@ const Header = ({ onOpenAuth }: HeaderProps) => {
                   <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border py-2">
                     <div className="px-4 py-2 text-sm text-gray-600 border-b">
                       {user.email}
+                      {activePlan && (
+                        <div className="text-xs text-yellow-600 mt-1">
+                          Plan: {activePlan}
+                        </div>
+                      )}
                     </div>
                     <button 
                       onClick={goToHome}
@@ -181,6 +193,12 @@ const Header = ({ onOpenAuth }: HeaderProps) => {
                   className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
                 >
                   Tours
+                </button>
+                <button 
+                  onClick={() => scrollToSection('products')}
+                  className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
+                >
+                  Productos
                 </button>
                 <button 
                   onClick={() => scrollToSection('about')}
