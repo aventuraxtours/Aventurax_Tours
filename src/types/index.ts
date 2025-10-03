@@ -36,6 +36,11 @@ export interface Booking {
   total_price: number;
   status: 'pending' | 'confirmed' | 'paid' | 'cancelled';
   payment_status: 'pending' | 'completed' | 'failed';
+  payment_method: 'stripe' | 'transfer';
+  transfer_proof_url?: string;
+  transfer_validated: boolean;
+  transfer_validated_at?: string;
+  transfer_validated_by?: string;
   created_at: string;
   updated_at: string;
 }

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Eye, Filter, Download, User, Calendar, DollarSign, Users, X } from 'lucide-react';
+import { Eye, Filter, Download, User, Calendar, DollarSign, Users, X, CheckCircle, ExternalLink } from 'lucide-react';
 import { BookingWithDetails } from '../types';
 import { useBookings } from '../hooks/useBookings';
+import { supabase } from '../lib/supabase';
 
 interface BookingsTableProps {
   bookings: BookingWithDetails[];
@@ -22,6 +23,33 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
     const { error } = await updateBookingStatus(bookingId, newStatus);
     if (error) {
       alert('Error al actualizar el estado: ' + error);
+    }
+  };
+
+  const handleValidateTransfer = async (bookingId: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+      alert('Debes estar autenticado como administrador');
+      return;
+    }
+
+    const { error } = await supabase
+      .from('bookings')
+      .update({
+        transfer_validated: true,
+        transfer_validated_at: new Date().toISOString(),
+        transfer_validated_by: user.id,
+        payment_status: 'completed',
+        status: 'confirmed',
+      })
+      .eq('id', bookingId);
+
+    if (error) {
+      alert('Error al validar el pago: ' + error.message);
+    } else {
+      alert('Pago validado exitosamente');
+      window.location.reload();
     }
   };
 
@@ -86,6 +114,7 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
               <th className="text-left py-4 px-6 font-medium text-gray-700">Fecha</th>
               <th className="text-left py-4 px-6 font-medium text-gray-700">Participantes</th>
               <th className="text-left py-4 px-6 font-medium text-gray-700">Total</th>
+              <th className="text-left py-4 px-6 font-medium text-gray-700">Método</th>
               <th className="text-left py-4 px-6 font-medium text-gray-700">Estado</th>
               <th className="text-left py-4 px-6 font-medium text-gray-700">Pago</th>
               <th className="text-left py-4 px-6 font-medium text-gray-700">Acciones</th>
@@ -116,6 +145,11 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
                   ${booking.total_price.toLocaleString()}
                 </td>
                 <td className="py-4 px-6">
+                  <span className={`text-xs px-2 py-1 rounded-full ${booking.payment_method === 'stripe' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}`}>
+                    {booking.payment_method === 'stripe' ? 'Tarjeta' : 'Transferencia'}
+                  </span>
+                </td>
+                <td className="py-4 px-6">
                   <select
                     value={booking.status}
                     onChange={(e) => handleStatusChange(booking.id, e.target.value)}
@@ -128,19 +162,38 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
                   </select>
                 </td>
                 <td className="py-4 px-6">
-                  <span className={`text-xs px-2 py-1 rounded-full ${getPaymentStatusColor(booking.payment_status)}`}>
-                    {booking.payment_status === 'pending' ? 'Pendiente' : 
-                     booking.payment_status === 'completed' ? 'Completado' : 'Fallido'}
-                  </span>
+                  <div className="flex flex-col space-y-1">
+                    <span className={`text-xs px-2 py-1 rounded-full ${getPaymentStatusColor(booking.payment_status)}`}>
+                      {booking.payment_status === 'pending' ? 'Pendiente' :
+                       booking.payment_status === 'completed' ? 'Completado' : 'Fallido'}
+                    </span>
+                    {booking.payment_method === 'transfer' && booking.transfer_validated && (
+                      <span className="text-xs text-green-600 flex items-center space-x-1">
+                        <CheckCircle size={12} />
+                        <span>Validado</span>
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="py-4 px-6">
-                  <button
-                    onClick={() => setSelectedBooking(booking)}
-                    className="p-2 text-gray-600 hover:text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors"
-                    title="Ver detalles"
-                  >
-                    <Eye size={16} />
-                  </button>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => setSelectedBooking(booking)}
+                      className="p-2 text-gray-600 hover:text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors"
+                      title="Ver detalles"
+                    >
+                      <Eye size={16} />
+                    </button>
+                    {booking.payment_method === 'transfer' && !booking.transfer_validated && booking.transfer_proof_url && (
+                      <button
+                        onClick={() => handleValidateTransfer(booking.id)}
+                        className="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors"
+                        title="Validar pago"
+                      >
+                        <CheckCircle size={16} />
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -209,7 +262,7 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
                   <p className="text-sm text-gray-600">{selectedBooking.tour.destination}</p>
                 </div>
               </div>
-              
+
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="text-sm font-medium text-gray-700">Fecha del Tour</label>
@@ -224,6 +277,73 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
                   <p className="text-gray-900 font-bold">${selectedBooking.total_price.toLocaleString()}</p>
                 </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-700">Método de Pago</label>
+                  <p className="text-gray-900">
+                    {selectedBooking.payment_method === 'stripe' ? 'Tarjeta de Crédito' : 'Transferencia Bancaria'}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-700">Estado del Pago</label>
+                  <div className="flex items-center space-x-2">
+                    <span className={`text-xs px-2 py-1 rounded-full ${getPaymentStatusColor(selectedBooking.payment_status)}`}>
+                      {selectedBooking.payment_status === 'pending' ? 'Pendiente' :
+                       selectedBooking.payment_status === 'completed' ? 'Completado' : 'Fallido'}
+                    </span>
+                    {selectedBooking.payment_method === 'transfer' && selectedBooking.transfer_validated && (
+                      <span className="text-xs text-green-600 flex items-center space-x-1">
+                        <CheckCircle size={12} />
+                        <span>Validado</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {selectedBooking.payment_method === 'transfer' && selectedBooking.transfer_proof_url && (
+                <div className="border-t pt-6">
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-sm font-medium text-gray-700">Comprobante de Pago</label>
+                    <a
+                      href={selectedBooking.transfer_proof_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-blue-600 hover:text-blue-700 flex items-center space-x-1"
+                    >
+                      <ExternalLink size={14} />
+                      <span>Abrir en nueva ventana</span>
+                    </a>
+                  </div>
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <img
+                      src={selectedBooking.transfer_proof_url}
+                      alt="Comprobante de pago"
+                      className="w-full rounded-lg"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                        const parent = (e.target as HTMLImageElement).parentElement;
+                        if (parent) {
+                          parent.innerHTML = '<div class="text-center py-8"><p class="text-gray-600">No se pudo cargar la imagen. Haz clic en "Abrir en nueva ventana" para ver el comprobante.</p></div>';
+                        }
+                      }}
+                    />
+                  </div>
+                  {!selectedBooking.transfer_validated && (
+                    <button
+                      onClick={() => {
+                        handleValidateTransfer(selectedBooking.id);
+                        setSelectedBooking(null);
+                      }}
+                      className="mt-4 w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-semibold transition-colors flex items-center justify-center space-x-2"
+                    >
+                      <CheckCircle size={20} />
+                      <span>Validar y Confirmar Pago</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
