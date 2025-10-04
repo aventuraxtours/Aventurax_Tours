@@ -10,6 +10,7 @@ interface HeaderProps {
 const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [currentHash, setCurrentHash] = useState(window.location.hash);
   const { user, isAdmin, signOut } = useAuth();
   const userMenuRef = useRef<HTMLDivElement>(null);
 
@@ -18,6 +19,18 @@ const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
     setShowUserMenu(false);
     window.location.hash = '';
   };
+
+  // Track hash changes
+  useEffect(() => {
+    const handleHashChange = () => {
+      setCurrentHash(window.location.hash);
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
 
   // Close user menu when clicking outside
   useEffect(() => {
@@ -35,16 +48,16 @@ const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
 
   const scrollToSection = (sectionId: string) => {
     setIsMenuOpen(false);
-    if (window.location.hash === '#admin') {
+    if (window.location.hash === '#admin' || window.location.hash === '#profile') {
       window.location.hash = '';
       setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ 
+        document.getElementById(sectionId)?.scrollIntoView({
           behavior: 'smooth',
           block: 'start'
         });
       }, 100);
     } else {
-      document.getElementById(sectionId)?.scrollIntoView({ 
+      document.getElementById(sectionId)?.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
       });
@@ -86,27 +99,27 @@ const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            {window.location.hash !== '#admin' && (
+            {currentHash !== '#admin' && currentHash !== '#profile' && (
               <>
-                <button 
+                <button
                   onClick={() => scrollToSection('tours')}
                   className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
                 >
                   Tours
                 </button>
-                <button 
+                <button
                   onClick={() => scrollToSection('products')}
                   className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
                 >
                   Productos
                 </button>
-                <button 
+                <button
                   onClick={() => scrollToSection('about')}
                   className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
                 >
                   Nosotros
                 </button>
-                <button 
+                <button
                   onClick={() => scrollToSection('contact')}
                   className="text-gray-700 hover:text-yellow-600 transition-colors font-medium"
                 >
@@ -191,27 +204,27 @@ const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
         {/* Mobile Navigation */}
         {isMenuOpen && (
           <div className="md:hidden py-4 space-y-4 border-t">
-            {window.location.hash !== '#admin' && (
+            {currentHash !== '#admin' && currentHash !== '#profile' && (
               <>
-                <button 
+                <button
                   onClick={() => scrollToSection('tours')}
                   className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
                 >
                   Tours
                 </button>
-                <button 
+                <button
                   onClick={() => scrollToSection('products')}
                   className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
                 >
                   Productos
                 </button>
-                <button 
+                <button
                   onClick={() => scrollToSection('about')}
                   className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
                 >
                   Nosotros
                 </button>
-                <button 
+                <button
                   onClick={() => scrollToSection('contact')}
                   className="block w-full text-left text-gray-700 hover:text-yellow-600 transition-colors"
                 >
