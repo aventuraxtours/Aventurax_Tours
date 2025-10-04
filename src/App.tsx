@@ -11,6 +11,7 @@ import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import AdminPanel from './components/AdminPanel';
 import AdminSetup from './components/AdminSetup';
+import UserProfile from './components/UserProfile';
 import SuccessPage from './components/SuccessPage';
 import CancelPage from './components/CancelPage';
 import { useStripe } from './hooks/useStripe';
@@ -18,9 +19,9 @@ import { useStripe } from './hooks/useStripe';
 const AppContent = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [currentView, setCurrentView] = useState<'home' | 'admin'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'admin' | 'profile'>('home');
   const [showAdminSetup, setShowAdminSetup] = useState(false);
-  
+
   const { user, isAdmin, loading } = useAuth();
   const { getActivePlan } = useStripe();
   const location = useLocation();
@@ -47,6 +48,8 @@ const AppContent = () => {
     const handleHashChange = () => {
       if (window.location.hash === '#admin' && isAdmin) {
         setCurrentView('admin');
+      } else if (window.location.hash === '#profile' && user) {
+        setCurrentView('profile');
       } else if (window.location.hash === '#admin-setup') {
         setShowAdminSetup(true);
       } else {
@@ -58,7 +61,7 @@ const AppContent = () => {
     handleHashChange();
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [isAdmin]);
+  }, [isAdmin, user]);
 
   // Handle success and cancel pages
   if (location.pathname === '/success') {
@@ -101,8 +104,17 @@ const AppContent = () => {
   if (currentView === 'admin' && isAdmin) {
     return (
       <div>
-        <Header />
+        <Header onOpenAuth={handleOpenAuth} activePlan={user ? getActivePlan() : null} />
         <AdminPanel />
+      </div>
+    );
+  }
+
+  if (currentView === 'profile' && user) {
+    return (
+      <div>
+        <Header onOpenAuth={handleOpenAuth} activePlan={user ? getActivePlan() : null} />
+        <UserProfile />
       </div>
     );
   }

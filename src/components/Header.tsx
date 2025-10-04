@@ -56,6 +56,11 @@ const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
     setShowUserMenu(false);
   };
 
+  const goToProfile = () => {
+    window.location.hash = 'profile';
+    setShowUserMenu(false);
+  };
+
   const goToHome = () => {
     window.location.hash = '';
   };
@@ -130,8 +135,8 @@ const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
                         </div>
                       )}
                     </div>
-                    <button 
-                      onClick={goToHome}
+                    <button
+                      onClick={goToProfile}
                       className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center space-x-2"
                     >
                       <User size={16} />
