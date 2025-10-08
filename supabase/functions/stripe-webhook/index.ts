@@ -98,6 +98,7 @@ async function handleEvent(event: Stripe.Event) {
           amount_subtotal,
           amount_total,
           currency,
+          metadata,
         } = stripeData as Stripe.Checkout.Session;
 
         // Insert the order into the stripe_orders table
@@ -116,6 +117,26 @@ async function handleEvent(event: Stripe.Event) {
           console.error('Error inserting order:', orderError);
           return;
         }
+
+        // If we have a booking_id in metadata, update the booking payment status
+        if (metadata && metadata.booking_id) {
+          const { error: bookingUpdateError } = await supabase
+            .from('bookings')
+            .update({
+              payment_status: 'completed',
+              stripe_session_id: checkout_session_id,
+              stripe_payment_intent_id: payment_intent as string,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', metadata.booking_id);
+
+          if (bookingUpdateError) {
+            console.error('Error updating booking payment status:', bookingUpdateError);
+          } else {
+            console.info(`Successfully updated booking ${metadata.booking_id} payment status to completed`);
+          }
+        }
+
         console.info(`Successfully processed one-time payment for session: ${checkout_session_id}`);
       } catch (error) {
         console.error('Error processing one-time payment:', error);

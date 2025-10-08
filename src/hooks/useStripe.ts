@@ -61,7 +61,7 @@ export const useStripe = () => {
     }
   };
 
-  const createCheckoutSession = async (priceId: string, mode: 'payment' | 'subscription') => {
+  const createCheckoutSession = async (priceId: string, mode: 'payment' | 'subscription', bookingId?: string) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
@@ -69,18 +69,25 @@ export const useStripe = () => {
       }
 
       const baseUrl = window.location.origin;
+      const requestBody: any = {
+        price_id: priceId,
+        mode,
+        success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${baseUrl}/cancel`,
+      };
+
+      // Add booking_id if provided
+      if (bookingId) {
+        requestBody.booking_id = bookingId;
+      }
+
       const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-checkout`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({
-          price_id: priceId,
-          mode,
-          success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${baseUrl}/cancel`,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {

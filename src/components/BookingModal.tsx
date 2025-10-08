@@ -84,7 +84,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, tour }) =>
 
         if (paymentMethod === 'stripe') {
           try {
-            await createCheckoutSession('price_1SDeefB2ZboKFT1qmOLNVEbx', 'payment');
+            await createCheckoutSession('price_1SDeefB2ZboKFT1qmOLNVEbx', 'payment', data.id);
           } catch (paymentError) {
             alert('Error al procesar el pago: ' + paymentError);
           }
