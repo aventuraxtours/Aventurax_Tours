@@ -8,13 +8,14 @@ interface TourCardProps {
 }
 
 const TourCard: React.FC<TourCardProps> = ({ tour, onBookNow }) => {
+  const availableSpots = tour.max_participants - tour.current_participants;
   const availabilityPercentage = (tour.current_participants / tour.max_participants) * 100;
-  
+
   return (
     <div className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group">
       <div className="relative overflow-hidden">
-        <img 
-          src={tour.image_url} 
+        <img
+          src={tour.image_url}
           alt={tour.title}
           className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
         />
@@ -26,7 +27,7 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onBookNow }) => {
           <span>{tour.duration} días</span>
         </div>
       </div>
-      
+
       <div className="p-6">
         <div className="flex items-start justify-between mb-3">
           <h3 className="text-xl font-bold text-gray-900 group-hover:text-yellow-600 transition-colors">
@@ -37,31 +38,31 @@ const TourCard: React.FC<TourCardProps> = ({ tour, onBookNow }) => {
             <span className="text-sm text-gray-600">4.8</span>
           </div>
         </div>
-        
+
         <div className="flex items-center text-gray-600 mb-3">
           <MapPin size={16} className="mr-2" />
           <span className="text-sm">{tour.destination}</span>
         </div>
-        
+
         <p className="text-gray-600 text-sm mb-4 line-clamp-2">
           {tour.description}
         </p>
-        
+
         <div className="space-y-3 mb-4">
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-600">Disponibilidad:</span>
             <div className="flex items-center space-x-2">
               <div className="w-20 bg-gray-200 rounded-full h-2">
-                <div 
+                <div
                   className={`h-2 rounded-full transition-all duration-300 ${
-                    availabilityPercentage > 80 ? 'bg-red-500' : 
+                    availabilityPercentage > 80 ? 'bg-red-500' :
                     availabilityPercentage > 50 ? 'bg-yellow-500' : 'bg-green-500'
                   }`}
                   style={{ width: `${availabilityPercentage}%` }}
                 />
               </div>
               <span className="text-gray-700 font-medium">
-                {tour.current_participants}/{tour.max_participants}
+                {availableSpots}/{tour.max_participants}
               </span>
             </div>
           </div>
