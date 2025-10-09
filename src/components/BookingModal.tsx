@@ -263,38 +263,72 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, tour }) =>
 
             {/* Transfer Proof Upload */}
             {paymentMethod === 'transfer' && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Comprobante de Pago
-                </label>
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-yellow-500 transition-colors">
-                  <input
-                    type="file"
-                    accept="image/*,.pdf"
-                    onChange={(e) => setTransferProof(e.target.files?.[0] || null)}
-                    className="hidden"
-                    id="transfer-proof"
-                  />
-                  <label htmlFor="transfer-proof" className="cursor-pointer">
-                    <Upload className="mx-auto mb-2 text-gray-400" size={32} />
-                    {transferProof ? (
-                      <div className="text-sm text-gray-900 font-medium">{transferProof.name}</div>
-                    ) : (
-                      <>
-                        <div className="text-sm text-gray-900 font-medium mb-1">
-                          Click para subir comprobante
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          PNG, JPG o PDF (Máx. 5MB)
-                        </div>
-                      </>
-                    )}
-                  </label>
+              <div className="space-y-4">
+                {/* Bank Details */}
+                <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-2 border-yellow-300 rounded-lg p-5">
+                  <h4 className="font-bold text-gray-900 mb-4 flex items-center">
+                    <CreditCard className="mr-2" size={20} />
+                    Datos bancarios para depósito
+                  </h4>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-700 font-medium">Banco:</span>
+                      <span className="text-sm text-gray-900 font-bold">Banregio</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-700 font-medium">CLABE:</span>
+                      <span className="text-sm text-gray-900 font-mono font-bold">058597000076453133</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-700 font-medium">Tarjeta:</span>
+                      <span className="text-sm text-gray-900 font-mono font-bold">4347 9848 5790 0186</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-700 font-medium">Titular:</span>
+                      <span className="text-sm text-gray-900 font-bold">Alan Axel Alvarez Hernandez</span>
+                    </div>
+                  </div>
+                  <div className="mt-4 p-3 bg-yellow-200 rounded-lg">
+                    <p className="text-xs text-gray-800 font-medium">
+                      Monto a transferir: <span className="text-lg font-bold text-gray-900">${totalPrice.toLocaleString()}</span>
+                    </p>
+                  </div>
                 </div>
-                <div className="mt-3 p-3 bg-blue-50 rounded-lg">
-                  <p className="text-xs text-gray-700 leading-relaxed">
-                    Realiza tu transferencia y sube el comprobante. Tu reserva quedará pendiente hasta que validemos el pago.
-                  </p>
+
+                {/* Upload Section */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Comprobante de Pago
+                  </label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-yellow-500 transition-colors">
+                    <input
+                      type="file"
+                      accept="image/*,.pdf"
+                      onChange={(e) => setTransferProof(e.target.files?.[0] || null)}
+                      className="hidden"
+                      id="transfer-proof"
+                    />
+                    <label htmlFor="transfer-proof" className="cursor-pointer">
+                      <Upload className="mx-auto mb-2 text-gray-400" size={32} />
+                      {transferProof ? (
+                        <div className="text-sm text-gray-900 font-medium">{transferProof.name}</div>
+                      ) : (
+                        <>
+                          <div className="text-sm text-gray-900 font-medium mb-1">
+                            Click para subir comprobante
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            PNG, JPG o PDF (Máx. 5MB)
+                          </div>
+                        </>
+                      )}
+                    </label>
+                  </div>
+                  <div className="mt-3 p-3 bg-blue-50 rounded-lg">
+                    <p className="text-xs text-gray-700 leading-relaxed">
+                      Realiza tu transferencia y sube el comprobante. Tu reserva quedará pendiente hasta que validemos el pago.
+                    </p>
+                  </div>
                 </div>
               </div>
             )}
