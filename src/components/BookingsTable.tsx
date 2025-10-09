@@ -34,22 +34,27 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, loading }) => {
       return;
     }
 
-    const { error } = await supabase
-      .from('bookings')
-      .update({
-        transfer_validated: true,
-        transfer_validated_at: new Date().toISOString(),
-        transfer_validated_by: user.id,
-        payment_status: 'completed',
-        status: 'confirmed',
-      })
-      .eq('id', bookingId);
+    try {
+      const { error } = await supabase
+        .from('bookings')
+        .update({
+          transfer_validated: true,
+          transfer_validated_at: new Date().toISOString(),
+          transfer_validated_by: user.id,
+          payment_status: 'completed',
+          status: 'paid',
+        })
+        .eq('id', bookingId);
 
-    if (error) {
-      alert('Error al validar el pago: ' + error.message);
-    } else {
+      if (error) {
+        alert('Error al validar el pago: ' + error.message);
+        return;
+      }
+
       alert('Pago validado exitosamente');
       window.location.reload();
+    } catch (err) {
+      alert('Error al validar el pago');
     }
   };
 
