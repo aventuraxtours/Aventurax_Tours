@@ -19,6 +19,7 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
     price: 0,
     max_participants: 10,
     image_url: '',
+    accepts_cancellations: true,
     status: 'active' as Tour['status'],
   });
   const [features, setFeatures] = useState<string[]>(['']);
@@ -40,6 +41,7 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
         price: tour.price,
         max_participants: tour.max_participants,
         image_url: tour.image_url,
+        accepts_cancellations: tour.accepts_cancellations ?? true,
         status: tour.status,
       });
       setFeatures(tour.features.length > 0 ? tour.features : ['']);
@@ -309,6 +311,20 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
                   <option value="cancelled">Cancelado</option>
                 </select>
               </div>
+            </div>
+
+            {/* Cancellation Policy */}
+            <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+              <input
+                type="checkbox"
+                id="accepts_cancellations"
+                checked={formData.accepts_cancellations}
+                onChange={(e) => setFormData({ ...formData, accepts_cancellations: e.target.checked })}
+                className="w-5 h-5 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+              />
+              <label htmlFor="accepts_cancellations" className="text-sm text-gray-700 cursor-pointer">
+                Permitir solicitudes de cancelación para este tour
+              </label>
             </div>
 
             {/* Description and Dynamic Fields */}

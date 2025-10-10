@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { User, Calendar, X, CheckCircle, Clock, XCircle, FileText, Eye } from 'lucide-react';
+import { User, Calendar, X, CheckCircle, Clock, XCircle, FileText, Eye, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../lib/supabase';
-import { BookingWithDetails } from '../types';
+import { BookingWithDetails, CancellationRequest } from '../types';
+import CancellationRequestModal from './CancellationRequestModal';
 
 const UserProfile = () => {
   const { user } = useAuth();
@@ -15,6 +16,9 @@ const UserProfile = () => {
     phone: '',
   });
   const [selectedBooking, setSelectedBooking] = useState<BookingWithDetails | null>(null);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [bookingToCancel, setBookingToCancel] = useState<BookingWithDetails | null>(null);
+  const [cancellationRequests, setCancellationRequests] = useState<CancellationRequest[]>([]);
 
   useEffect(() => {
     if (user) {
@@ -56,7 +60,32 @@ const UserProfile = () => {
     if (!error && data) {
       setBookings(data as BookingWithDetails[]);
     }
+
+    const { data: cancelData } = await supabase
+      .from('cancellation_requests')
+      .select('*')
+      .eq('user_id', user.id);
+
+    if (cancelData) {
+      setCancellationRequests(cancelData);
+    }
+
     setLoading(false);
+  };
+
+  const handleRequestCancellation = (booking: BookingWithDetails) => {
+    setBookingToCancel(booking);
+    setShowCancelModal(true);
+  };
+
+  const handleCancellationSuccess = () => {
+    loadBookings();
+    setShowCancelModal(false);
+    setBookingToCancel(null);
+  };
+
+  const getCancellationRequest = (bookingId: string) => {
+    return cancellationRequests.find(cr => cr.booking_id === bookingId);
   };
 
   const handleUpdateProfile = async () => {
@@ -274,6 +303,8 @@ const UserProfile = () => {
                               key={booking.id}
                               booking={booking}
                               onViewDetails={setSelectedBooking}
+                              onRequestCancellation={handleRequestCancellation}
+                              cancellationRequest={getCancellationRequest(booking.id)}
                             />
                           ))}
                         </div>
@@ -331,6 +362,19 @@ const UserProfile = () => {
         <BookingDetailsModal
           booking={selectedBooking}
           onClose={() => setSelectedBooking(null)}
+          cancellationRequest={getCancellationRequest(selectedBooking.id)}
+        />
+      )}
+
+      {showCancelModal && bookingToCancel && (
+        <CancellationRequestModal
+          isOpen={showCancelModal}
+          onClose={() => {
+            setShowCancelModal(false);
+            setBookingToCancel(null);
+          }}
+          booking={bookingToCancel}
+          onSuccess={handleCancellationSuccess}
         />
       )}
     </div>
@@ -340,9 +384,11 @@ const UserProfile = () => {
 interface BookingCardProps {
   booking: BookingWithDetails;
   onViewDetails: (booking: BookingWithDetails) => void;
+  onRequestCancellation?: (booking: BookingWithDetails) => void;
+  cancellationRequest?: CancellationRequest;
 }
 
-const BookingCard: React.FC<BookingCardProps> = ({ booking, onViewDetails }) => {
+const BookingCard: React.FC<BookingCardProps> = ({ booking, onViewDetails, onRequestCancellation, cancellationRequest }) => {
   const getBookingStatusIcon = (status: string) => {
     switch (status) {
       case 'confirmed':
@@ -407,17 +453,43 @@ const BookingCard: React.FC<BookingCardProps> = ({ booking, onViewDetails }) => 
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-3 border-t">
-        <div className="text-lg font-bold text-gray-900">
-          ${booking.total_price.toLocaleString()}
+      <div className="pt-3 border-t space-y-3">
+        {cancellationRequest && (
+          <div className={`p-2 rounded-lg text-xs ${
+            cancellationRequest.status === 'pending' ? 'bg-yellow-50 text-yellow-800' :
+            cancellationRequest.status === 'approved' ? 'bg-green-50 text-green-800' :
+            'bg-red-50 text-red-800'
+          }`}>
+            <span className="font-medium">Solicitud de cancelación: </span>
+            {cancellationRequest.status === 'pending' && 'Pendiente de revisión'}
+            {cancellationRequest.status === 'approved' && 'Aprobada - Reembolso procesado'}
+            {cancellationRequest.status === 'rejected' && 'Rechazada'}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between">
+          <div className="text-lg font-bold text-gray-900">
+            ${booking.total_price.toLocaleString()}
+          </div>
+          <div className="flex items-center space-x-2">
+            {booking.status !== 'cancelled' && booking.tour.accepts_cancellations && !cancellationRequest && onRequestCancellation && (
+              <button
+                onClick={() => onRequestCancellation(booking)}
+                className="text-red-600 hover:text-red-700 font-medium text-sm flex items-center space-x-1"
+              >
+                <AlertTriangle size={16} />
+                <span>Cancelar</span>
+              </button>
+            )}
+            <button
+              onClick={() => onViewDetails(booking)}
+              className="text-yellow-600 hover:text-yellow-700 font-medium text-sm flex items-center space-x-1"
+            >
+              <Eye size={16} />
+              <span>Ver detalles</span>
+            </button>
+          </div>
         </div>
-        <button
-          onClick={() => onViewDetails(booking)}
-          className="text-yellow-600 hover:text-yellow-700 font-medium text-sm flex items-center space-x-1"
-        >
-          <Eye size={16} />
-          <span>Ver detalles</span>
-        </button>
       </div>
     </div>
   );
@@ -426,9 +498,10 @@ const BookingCard: React.FC<BookingCardProps> = ({ booking, onViewDetails }) => 
 interface BookingDetailsModalProps {
   booking: BookingWithDetails;
   onClose: () => void;
+  cancellationRequest?: CancellationRequest;
 }
 
-const BookingDetailsModal: React.FC<BookingDetailsModalProps> = ({ booking, onClose }) => {
+const BookingDetailsModal: React.FC<BookingDetailsModalProps> = ({ booking, onClose, cancellationRequest }) => {
   const getPaymentStatusColor = (status: string) => {
     const colors = {
       pending: 'bg-yellow-100 text-yellow-800',
@@ -555,6 +628,75 @@ const BookingDetailsModal: React.FC<BookingDetailsModalProps> = ({ booking, onCl
               ))}
             </div>
           </div>
+
+          {cancellationRequest && (
+            <div className={`border-2 rounded-lg p-4 ${
+              cancellationRequest.status === 'pending' ? 'border-yellow-300 bg-yellow-50' :
+              cancellationRequest.status === 'approved' ? 'border-green-300 bg-green-50' :
+              'border-red-300 bg-red-50'
+            }`}>
+              <h4 className="font-bold text-gray-900 mb-3 flex items-center space-x-2">
+                <AlertTriangle size={20} />
+                <span>Solicitud de Cancelación</span>
+              </h4>
+
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-700">Estado:</span>
+                  <span className={`font-bold ${
+                    cancellationRequest.status === 'pending' ? 'text-yellow-700' :
+                    cancellationRequest.status === 'approved' ? 'text-green-700' :
+                    'text-red-700'
+                  }`}>
+                    {cancellationRequest.status === 'pending' && 'Pendiente de revisión'}
+                    {cancellationRequest.status === 'approved' && 'Aprobada'}
+                    {cancellationRequest.status === 'rejected' && 'Rechazada'}
+                  </span>
+                </div>
+
+                <div className="flex justify-between">
+                  <span className="text-gray-700">Fecha de solicitud:</span>
+                  <span className="text-gray-900">
+                    {new Date(cancellationRequest.requested_at).toLocaleDateString('es-ES')}
+                  </span>
+                </div>
+
+                <div className="flex justify-between">
+                  <span className="text-gray-700">Teléfono:</span>
+                  <span className="text-gray-900 font-mono">{cancellationRequest.phone_number}</span>
+                </div>
+
+                <div className="flex justify-between">
+                  <span className="text-gray-700">CLABE:</span>
+                  <span className="text-gray-900 font-mono">{cancellationRequest.clabe_account}</span>
+                </div>
+
+                {cancellationRequest.status === 'approved' && cancellationRequest.refund_proof_url && (
+                  <div className="mt-4 pt-4 border-t border-green-200">
+                    <p className="text-sm font-medium text-gray-900 mb-2">Comprobante de Reembolso:</p>
+                    <a
+                      href={cancellationRequest.refund_proof_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-green-600 hover:text-green-700 text-sm flex items-center space-x-1"
+                    >
+                      <Eye size={16} />
+                      <span>Ver comprobante</span>
+                    </a>
+                  </div>
+                )}
+
+                {cancellationRequest.status === 'rejected' && cancellationRequest.admin_notes && (
+                  <div className="mt-4 pt-4 border-t border-red-200">
+                    <p className="text-sm font-medium text-gray-900 mb-2">Motivo del rechazo:</p>
+                    <p className="text-sm text-gray-700 bg-white p-3 rounded">
+                      {cancellationRequest.admin_notes}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

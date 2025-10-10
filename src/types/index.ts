@@ -10,6 +10,7 @@ export interface Tour {
   image_url: string;
   features: string[];
   available_dates: string[];
+  accepts_cancellations: boolean;
   created_at: string;
   updated_at: string;
   status: 'active' | 'inactive' | 'cancelled';
@@ -47,4 +48,24 @@ export interface Booking {
 
 export interface BookingWithDetails extends Booking {
   tour: Tour;
+}
+
+export interface CancellationRequest {
+  id: string;
+  booking_id: string;
+  user_id: string;
+  phone_number: string;
+  clabe_account: string;
+  status: 'pending' | 'approved' | 'rejected';
+  admin_notes?: string;
+  refund_proof_url?: string;
+  requested_at: string;
+  processed_at?: string;
+  processed_by?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CancellationRequestWithDetails extends CancellationRequest {
+  booking: BookingWithDetails;
 }
