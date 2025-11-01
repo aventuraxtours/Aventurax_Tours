@@ -84,6 +84,31 @@ export const useTours = () => {
     }
   };
 
+  const duplicateTour = async (id: string) => {
+    try {
+      const tourToDuplicate = tours.find(t => t.id === id);
+      if (!tourToDuplicate) throw new Error('Tour no encontrado');
+
+      const { id: _id, created_at, updated_at, ...tourData } = tourToDuplicate;
+
+      const { data, error } = await supabase
+        .from('tours')
+        .insert([{
+          ...tourData,
+          title: `${tourData.title} (Copia)`,
+          current_participants: 0,
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+      await fetchTours();
+      return { data, error: null };
+    } catch (err) {
+      return { data: null, error: err instanceof Error ? err.message : 'Error duplicating tour' };
+    }
+  };
+
   useEffect(() => {
     fetchTours();
   }, []);
@@ -96,5 +121,6 @@ export const useTours = () => {
     createTour,
     updateTour,
     deleteTour,
+    duplicateTour,
   };
 };

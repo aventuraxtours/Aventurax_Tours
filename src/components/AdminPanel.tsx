@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Edit2, Trash2, Eye, MoreVertical, Filter } from 'lucide-react';
+import { Plus, Edit2, Trash2, Eye, MoreVertical, Filter, Copy } from 'lucide-react';
 import { useTours } from '../hooks/useTours';
 import { useBookings } from '../hooks/useBookings';
 import { Tour } from '../types';
@@ -13,7 +13,7 @@ const AdminPanel = () => {
   const [editingTour, setEditingTour] = useState<Tour | null>(null);
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all');
 
-  const { tours, loading: toursLoading, deleteTour } = useTours();
+  const { tours, loading: toursLoading, deleteTour, duplicateTour } = useTours();
   const { bookings, loading: bookingsLoading } = useBookings();
 
   const filteredTours = tours.filter(tour => {
@@ -22,11 +22,22 @@ const AdminPanel = () => {
   });
 
   const handleDeleteTour = async (id: string, title: string) => {
-    if (window.confirm(`¿Estás seguro de que quieres eliminar el tour "${title}"?`)) {
+    if (window.confirm(`¿Estás seguro de que quieres eliminar el tour "${title}"? Esta acción no se puede deshacer.`)) {
       const { error } = await deleteTour(id);
       if (error) {
         alert('Error al eliminar el tour: ' + error);
+      } else {
+        alert('Tour eliminado exitosamente');
       }
+    }
+  };
+
+  const handleDuplicateTour = async (id: string) => {
+    const { error } = await duplicateTour(id);
+    if (error) {
+      alert('Error al duplicar el tour: ' + error);
+    } else {
+      alert('Tour duplicado exitosamente. Ahora puedes editarlo para cambiar las fechas.');
     }
   };
 
@@ -153,28 +164,39 @@ const AdminPanel = () => {
                         <div>Participantes: {tour.current_participants}/{tour.max_participants}</div>
                       </div>
 
-                      <div className="flex justify-between items-center">
-                        <div className="flex space-x-2">
-                          <button
-                            onClick={() => handleEditTour(tour)}
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            title="Editar"
-                          >
-                            <Edit2 size={16} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteTour(tour.id, tour.title)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Eliminar"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                        
-                        <div className="text-right">
+                      <div className="space-y-3 border-t pt-3">
+                        <div className="flex items-center justify-between">
                           <div className="text-lg font-bold text-gray-900">
                             ${tour.price.toLocaleString()}
                           </div>
+                          <div className="flex space-x-1">
+                            <button
+                              onClick={() => handleEditTour(tour)}
+                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                              title="Editar tour"
+                            >
+                              <Edit2 size={18} />
+                            </button>
+                            <button
+                              onClick={() => handleDuplicateTour(tour.id)}
+                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                              title="Duplicar tour"
+                            >
+                              <Copy size={18} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteTour(tour.id, tour.title)}
+                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                              title="Eliminar tour"
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
+                          <div>Editar para cambiar detalles</div>
+                          <div>Duplicar para nuevas fechas</div>
                         </div>
                       </div>
                     </div>
