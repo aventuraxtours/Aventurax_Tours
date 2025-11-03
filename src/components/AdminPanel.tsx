@@ -219,6 +219,7 @@ const AdminPanel = () => {
       {/* Tour Form Modal */}
       {showTourForm && (
         <TourForm
+          key={editingTour?.id || 'new'}
           isOpen={showTourForm}
           onClose={closeModal}
           tour={editingTour}

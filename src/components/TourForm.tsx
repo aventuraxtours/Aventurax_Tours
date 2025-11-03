@@ -47,6 +47,23 @@ const TourForm: React.FC<TourFormProps> = ({ isOpen, onClose, tour }) => {
       setFeatures(tour.features.length > 0 ? tour.features : ['']);
       setAvailableDates(tour.available_dates.length > 0 ? tour.available_dates : ['']);
       setImagePreview(tour.image_url);
+      setImageFile(null);
+    } else {
+      setFormData({
+        title: '',
+        description: '',
+        destination: '',
+        duration: 1,
+        price: 0,
+        max_participants: 10,
+        image_url: '',
+        accepts_cancellations: true,
+        status: 'active',
+      });
+      setFeatures(['']);
+      setAvailableDates(['']);
+      setImageFile(null);
+      setImagePreview('');
     }
   }, [tour]);
 
