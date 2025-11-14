@@ -85,9 +85,10 @@ const CancellationsTable = () => {
       if (bookingError) throw bookingError;
 
       alert('Solicitud aprobada exitosamente');
-      setSelectedCancellation(null);
       setRefundProof(null);
-      loadCancellations();
+      setSelectedCancellation(null);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      await loadCancellations();
     } catch (err: any) {
       alert('Error al aprobar: ' + err.message);
     } finally {
@@ -120,9 +121,10 @@ const CancellationsTable = () => {
       if (error) throw error;
 
       alert('Solicitud rechazada');
-      setSelectedCancellation(null);
       setRejectNotes('');
-      loadCancellations();
+      setSelectedCancellation(null);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      await loadCancellations();
     } catch (err: any) {
       alert('Error al rechazar: ' + err.message);
     } finally {
