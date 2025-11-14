@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useBookings } from '../hooks/useBookings';
 import { useStripe } from '../hooks/useStripe';
 import { supabase } from '../lib/supabase';
+import { formatDateForDisplay } from '../lib/dateUtils';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -185,12 +186,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, tour }) =>
                 <option value="">Selecciona una fecha</option>
                 {tour.available_dates.map((date) => (
                   <option key={date} value={date}>
-                    {new Date(date).toLocaleDateString('es-ES', {
-                      weekday: 'long',
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
+                    {formatDateForDisplay(date)}
                   </option>
                 ))}
               </select>
