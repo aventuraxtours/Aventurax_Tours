@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, AlertCircle, Phone, CreditCard } from 'lucide-react';
 import { BookingWithDetails } from '../types';
 import { supabase } from '../lib/supabase';
+import { formatDateShort } from '../lib/dateUtils';
 
 interface CancellationRequestModalProps {
   isOpen: boolean;
@@ -94,7 +95,7 @@ const CancellationRequestModal: React.FC<CancellationRequestModalProps> = ({
           <h3 className="font-medium text-gray-900 mb-2">Detalles de la Reserva</h3>
           <div className="space-y-1 text-sm text-gray-600">
             <p><span className="font-medium">Tour:</span> {booking.tour.title}</p>
-            <p><span className="font-medium">Fecha:</span> {new Date(booking.tour_date).toLocaleDateString('es-ES')}</p>
+            <p><span className="font-medium">Fecha:</span> {formatDateShort(booking.tour_date)}</p>
             <p><span className="font-medium">Participantes:</span> {booking.participants}</p>
             <p><span className="font-medium">Total:</span> ${booking.total_price.toLocaleString()}</p>
           </div>
