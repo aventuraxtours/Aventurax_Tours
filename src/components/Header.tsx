@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, User, LogOut, Settings } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { useAgencySettings } from '../hooks/useAgencySettings';
 
 interface HeaderProps {
   onOpenAuth: (mode: 'login' | 'register') => void;
@@ -12,6 +13,7 @@ const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [currentHash, setCurrentHash] = useState(window.location.hash);
   const { user, isAdmin, signOut } = useAuth();
+  const { settings } = useAgencySettings();
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const handleSignOut = async () => {
@@ -85,15 +87,23 @@ const Header = ({ onOpenAuth, activePlan }: HeaderProps) => {
           {/* Logo */}
           <div className="flex items-center space-x-3 cursor-pointer" onClick={goToHome}>
             <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-lg">
-              <img 
-                src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
-                alt="Aventurax Tours Logo"
-                className="w-10 h-10 object-contain"
-              />
+              {settings?.logo_url ? (
+                <img
+                  src={settings.logo_url}
+                  alt="Agency Logo"
+                  className="w-10 h-10 object-contain"
+                />
+              ) : (
+                <img
+                  src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png"
+                  alt="Default Logo"
+                  className="w-10 h-10 object-contain"
+                />
+              )}
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Aventurax</h1>
-              <p className="text-sm text-gray-600">Tours</p>
+              <h1 className="text-2xl font-bold text-gray-900">{settings?.agency_name || 'Aventurax'}</h1>
+              <p className="text-sm text-gray-600">{settings?.hero_subtitle || 'Tours'}</p>
             </div>
           </div>
 

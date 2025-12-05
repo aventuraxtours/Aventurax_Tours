@@ -1,5 +1,6 @@
 import React from 'react';
 import { Play, ArrowDown } from 'lucide-react';
+import { useAgencySettings } from '../hooks/useAgencySettings';
 
 interface HeroProps {
   onExplore: () => void;
@@ -7,12 +8,14 @@ interface HeroProps {
 }
 
 const Hero: React.FC<HeroProps> = ({ onExplore, onOpenAuth }) => {
+  const { settings } = useAgencySettings();
+
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
-        <img 
-          src="https://images.pexels.com/photos/1591373/pexels-photo-1591373.jpeg"
+        <img
+          src={settings?.hero_background_url || "https://images.pexels.com/photos/1591373/pexels-photo-1591373.jpeg"}
           alt="Adventure landscape"
           className="w-full h-full object-cover"
         />
@@ -23,23 +26,31 @@ const Hero: React.FC<HeroProps> = ({ onExplore, onOpenAuth }) => {
       <div className="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
         <div className="mb-8">
           <div className="w-32 h-32 mx-auto mb-6 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center shadow-2xl border-4 border-white/30">
-            <img 
-              src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
-              alt="Aventurax Tours Logo"
-              className="w-24 h-24 object-contain"
-            />
+            {settings?.logo_url ? (
+              <img
+                src={settings.logo_url}
+                alt="Agency Logo"
+                className="w-24 h-24 object-contain"
+              />
+            ) : (
+              <img
+                src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png"
+                alt="Default Logo"
+                className="w-24 h-24 object-contain"
+              />
+            )}
           </div>
           <h1 className="text-5xl md:text-7xl font-bold mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-            AVENTURAX
+            {settings?.hero_title || 'AVENTURAX'}
           </h1>
           <p className="text-xl md:text-2xl text-gray-200 mb-2 font-light">
-            Tours
+            {settings?.hero_subtitle || 'Tours'}
           </p>
         </div>
 
         <p className="text-xl md:text-2xl text-gray-300 mb-8 leading-relaxed">
-          Descubre el mundo con experiencias únicas e inolvidables.<br />
-          <span className="text-yellow-400 font-medium">Tu próxima aventura te está esperando.</span>
+          {settings?.hero_description || 'Descubre el mundo con experiencias únicas e inolvidables.'}<br />
+          <span className="text-yellow-400 font-medium">{settings?.hero_secondary_text || 'Tu próxima aventura te está esperando.'}</span>
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
