@@ -1,7 +1,10 @@
 import React from 'react';
 import { Mail, Phone, MapPin, Facebook, Instagram, Twitter } from 'lucide-react';
+import { useAgencySettings } from '../hooks/useAgencySettings';
 
 const Footer = () => {
+  const { settings } = useAgencySettings();
+
   return (
     <footer className="bg-gray-900 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -10,19 +13,19 @@ const Footer = () => {
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center space-x-3 mb-4">
               <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center">
-                <img 
-                  src="/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png" 
-                  alt="Aventurax Tours Logo"
+                <img
+                  src={settings?.logo_url || "/ChatGPT Image 28 ago 2025, 09_47_19 p.m..png"}
+                  alt={`${settings?.agency_name || 'Agency'} Logo`}
                   className="w-10 h-10 object-contain"
                 />
               </div>
               <div>
-                <h3 className="text-2xl font-bold">Aventurax</h3>
+                <h3 className="text-2xl font-bold">{settings?.agency_name || 'Aventurax'}</h3>
                 <p className="text-gray-400">Tours</p>
               </div>
             </div>
             <p className="text-gray-300 mb-6 max-w-md">
-              Creamos experiencias de viaje únicas que conectan a las personas con culturas, 
+              Creamos experiencias de viaje únicas que conectan a las personas con culturas,
               naturaleza y aventuras extraordinarias alrededor del mundo.
             </p>
             
@@ -74,7 +77,7 @@ const Footer = () => {
 
         <div className="border-t border-gray-800 mt-12 pt-8 text-center">
           <p className="text-gray-400">
-            © 2025 Aventurax Tours. Todos los derechos reservados. | 
+            © 2025 {settings?.agency_name || 'Aventurax'} Tours. Todos los derechos reservados. |
             <a href="#privacy" className="hover:text-yellow-400 transition-colors ml-1">
               Política de Privacidad
             </a>
