@@ -1,14 +1,6 @@
 import React from 'react';
-import { Shield, Award, Users, Globe } from 'lucide-react';
 
 const AboutSection = () => {
-  const stats = [
-    { icon: Users, number: '500+', label: 'Viajeros Felices' },
-    { icon: Globe, number: '50+', label: 'Destinos' },
-    { icon: Award, number: '15+', label: 'Años de Experiencia' },
-    { icon: Shield, number: '100%', label: 'Seguro y Confiable' },
-  ];
-
   const values = [
     {
       title: 'Experiencias Auténticas',
@@ -38,24 +30,8 @@ const AboutSection = () => {
         {/* Header */}
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-gray-900 mb-4">
-            Sobre Aventurax
+            Acerca de Nosotros
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Somos pioneros en crear experiencias de viaje transformadoras que van más allá del turismo convencional
-          </p>
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
-          {stats.map((stat, index) => (
-            <div key={index} className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <stat.icon className="w-8 h-8 text-gray-900" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900 mb-1">{stat.number}</div>
-              <div className="text-gray-600">{stat.label}</div>
-            </div>
-          ))}
         </div>
 
         {/* Story */}
