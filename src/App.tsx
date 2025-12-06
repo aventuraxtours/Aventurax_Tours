@@ -4,7 +4,6 @@ import { AuthProvider, useAuth } from './hooks/useAuth';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import ToursSection from './components/ToursSection';
-import StripeProducts from './components/StripeProducts';
 import AboutSection from './components/AboutSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
@@ -128,11 +127,10 @@ const AppContent = () => {
           onExplore={handleExplore}
           onOpenAuth={() => handleOpenAuth('register')}
         />
-        <ToursSection 
+        <ToursSection
           onAuthRequired={handleAuthRequired}
           isAuthenticated={!!user}
         />
-        <StripeProducts />
         <AboutSection />
         <ContactSection />
       </main>
