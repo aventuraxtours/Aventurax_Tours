@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import { useAgencySettings } from '../hooks/useAgencySettings';
 
 const ContactSection = () => {
+  const { settings } = useAgencySettings();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -46,8 +48,8 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900">Email</h4>
-                  <p className="text-gray-600">info@aventurax.com</p>
-                  <p className="text-gray-600">ventas@aventurax.com</p>
+                  <p className="text-gray-600">{settings?.contact_email || 'info@aventurax.com'}</p>
+                  {settings?.contact_email_secondary && <p className="text-gray-600">{settings.contact_email_secondary}</p>}
                 </div>
               </div>
 
@@ -57,8 +59,8 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900">Teléfono</h4>
-                  <p className="text-gray-600">+52 (55) 1234-5678</p>
-                  <p className="text-gray-600">Lun - Vie: 9:00 AM - 6:00 PM</p>
+                  <p className="text-gray-600">{settings?.contact_phone || '+52 (55) 1234-5678'}</p>
+                  {settings?.contact_phone_hours && <p className="text-gray-600">{settings.contact_phone_hours}</p>}
                 </div>
               </div>
 
@@ -68,8 +70,8 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900">Oficina</h4>
-                  <p className="text-gray-600">Av. Reforma 123, Col. Centro</p>
-                  <p className="text-gray-600">Ciudad de México, 06000</p>
+                  {settings?.contact_address && <p className="text-gray-600">{settings.contact_address}</p>}
+                  {settings?.contact_city && <p className="text-gray-600">{settings.contact_city}</p>}
                 </div>
               </div>
             </div>

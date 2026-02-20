@@ -11,6 +11,12 @@ const AgencySettingsPanel = () => {
     hero_subtitle: '',
     hero_description: '',
     hero_secondary_text: '',
+    contact_email: '',
+    contact_email_secondary: '',
+    contact_phone: '',
+    contact_phone_hours: '',
+    contact_address: '',
+    contact_city: '',
   });
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
@@ -28,6 +34,12 @@ const AgencySettingsPanel = () => {
         hero_subtitle: settings.hero_subtitle || '',
         hero_description: settings.hero_description || '',
         hero_secondary_text: settings.hero_secondary_text || '',
+        contact_email: settings.contact_email || '',
+        contact_email_secondary: settings.contact_email_secondary || '',
+        contact_phone: settings.contact_phone || '',
+        contact_phone_hours: settings.contact_phone_hours || '',
+        contact_address: settings.contact_address || '',
+        contact_city: settings.contact_city || '',
       });
     }
   }, [settings]);
@@ -241,6 +253,85 @@ const AgencySettingsPanel = () => {
                 </p>
                 <p className="text-xs text-gray-500">PNG, JPG (Max 10MB)</p>
               </label>
+            </div>
+          </div>
+
+          {/* Contact Information */}
+          <div className="border-t pt-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Información de Contacto</h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email Principal</label>
+                <input
+                  type="email"
+                  name="contact_email"
+                  value={formData.contact_email}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  placeholder="info@aventurax.com"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email Secundario</label>
+                <input
+                  type="email"
+                  name="contact_email_secondary"
+                  value={formData.contact_email_secondary}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  placeholder="ventas@aventurax.com"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                <input
+                  type="tel"
+                  name="contact_phone"
+                  value={formData.contact_phone}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  placeholder="+52 (55) 1234-5678"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Horario de Atención</label>
+                <input
+                  type="text"
+                  name="contact_phone_hours"
+                  value={formData.contact_phone_hours}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  placeholder="Lun - Vie: 9:00 AM - 6:00 PM"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Dirección</label>
+                <input
+                  type="text"
+                  name="contact_address"
+                  value={formData.contact_address}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  placeholder="Av. Reforma 123, Col. Centro"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Ciudad</label>
+                <input
+                  type="text"
+                  name="contact_city"
+                  value={formData.contact_city}
+                  onChange={handleInputChange}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  placeholder="Ciudad de México, México"
+                />
+              </div>
             </div>
           </div>
 
