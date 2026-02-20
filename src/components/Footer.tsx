@@ -61,15 +61,15 @@ const Footer = () => {
             <ul className="space-y-3">
               <li className="flex items-center space-x-3">
                 <Mail size={18} className="text-yellow-400" />
-                <span className="text-gray-300">info@aventurax.com</span>
+                <span className="text-gray-300">{settings?.contact_email || 'info@aventurax.com'}</span>
               </li>
               <li className="flex items-center space-x-3">
                 <Phone size={18} className="text-yellow-400" />
-                <span className="text-gray-300">+1 (555) 123-4567</span>
+                <span className="text-gray-300">{settings?.contact_phone || '+1 (555) 123-4567'}</span>
               </li>
               <li className="flex items-center space-x-3">
                 <MapPin size={18} className="text-yellow-400" />
-                <span className="text-gray-300">Ciudad de México, México</span>
+                <span className="text-gray-300">{settings?.contact_city || 'Ciudad de México, México'}</span>
               </li>
             </ul>
           </div>

@@ -10,6 +10,12 @@ export interface AgencySettings {
   hero_subtitle: string;
   hero_description: string;
   hero_secondary_text: string;
+  contact_email: string;
+  contact_email_secondary: string;
+  contact_phone: string;
+  contact_phone_hours: string;
+  contact_address: string;
+  contact_city: string;
   updated_at: string;
   updated_by: string | null;
 }
