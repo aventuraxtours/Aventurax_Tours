@@ -72,7 +72,8 @@ const AgencySettingsPanel = () => {
         .getPublicUrl(fileName);
 
       setUploadProgress(prev => ({ ...prev, [bucket]: 100 }));
-      return urlData.publicUrl;
+      // La URL cambia con cada subida para evitar que el navegador muestre la imagen anterior guardada en caché
+      return `${urlData.publicUrl}?v=${Date.now()}`;
     } catch (err: any) {
       throw new Error(`Error uploading to ${bucket}: ${err.message}`);
     }
